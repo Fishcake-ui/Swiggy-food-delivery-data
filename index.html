@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swiggy Food Delivery Data Analysis | Abdulazeem Shaikh</title>
+<meta name="claude:search" content="An interactive food delivery data analysis dashboard for 15,000 online food orders across ten Indian cities in 2025. It covers order value, popular categories and restaurants, city comparisons, delivery time drivers, ratings, peak days and hours, with statistical tests and recommendations. Slate and orange cards with charts, heat maps and filters for city, food category and weekday or weekend.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sw.css">
+<style>html,body{margin:0;background:#F3F4F7}.rec{counter-reset:r;list-style:none;padding:0;margin:0;display:grid;gap:10px}.rec li{background:#fff;border:1px solid #E1E4EA;border-left:5px solid #E07A1F;border-radius:8px;padding:10px 14px}.rec li b:first-child{display:block;color:#33415C}</style>
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script src="dash-shim.js"></script>
+</head>
+<body>
+<div id="dash-root">
+<div class="pp db" id="dash"><div class="pp-wrap">
+<header class="db-head">
+  <div><div class="db-tag">Food delivery analytics · 2025 orders</div><h1>Swiggy Food Delivery Data Analysis</h1></div>
+  <div class="db-by">Prepared by <b>Abdulazeem Shaikh</b></div>
+</header>
+<p class="db-lede"><b data-draw="kv" data-source="kpi" data-field="orders" data-row="0" data-fmt="int">—</b> orders across ten cities. Distance, not order size, decides how long delivery takes, and every 10 extra minutes changes the rating by <b data-draw="kv" data-source="stats" data-field="value" data-where="statistic=Rating change per 10 extra minutes" data-fmt="dec2">—</b> stars. Cities, cuisines and restaurants perform almost alike, so speed is the lever that matters.</p>
+
+<div class="pp-controls">
+  <label>City<select data-param="city" aria-label="City"><option value="">All cities</option><option>Ahmedabad</option><option>Bengaluru</option><option>Chennai</option><option>Delhi</option><option>Hyderabad</option><option>Jaipur</option><option>Kolkata</option><option>Lucknow</option><option>Mumbai</option><option>Pune</option></select></label>
+  <label>Food category<select data-param="cat" aria-label="Food category"><option value="">All categories</option><option>Biryani</option><option>Burgers</option><option>Chinese</option><option>Continental</option><option>Desserts</option><option>Healthy</option><option>North Indian</option><option>Pizza</option><option>South Indian</option><option>Street Food</option></select></label>
+  <label>Days<select data-param="daytype" aria-label="Weekday or weekend"><option value="">All days</option><option>Weekday</option><option>Weekend</option></select></label>
+  <button class="pp-btn" type="button" data-reset="1">Reset</button>
+  <span class="pp-scope" data-draw="scope"></span>
+</div>
+<div class="pp-toc"><button type="button" data-goto="s1">1 Orders and customers</button><button type="button" data-goto="s2">2 Orders and delivery</button><button type="button" data-goto="s3">3 City and category comparison</button><button type="button" data-goto="s4">4 Trends and recommendations</button><button type="button" data-goto="notes">Methods and data notes</button></div>
+
+<div class="db-kpis">
+  <div class="db-kpi"><span class="l">Orders</span><span class="v dash-skeleton" data-draw="kv" data-source="kpi" data-field="orders" data-row="0" data-fmt="int">—</span></div>
+  <div class="db-kpi g"><span class="l">Delivered revenue</span><span class="v dash-skeleton" data-draw="kv" data-source="kpi" data-field="gmv" data-row="0" data-fmt="inr">—</span><span class="s">Order value of delivered orders</span></div>
+  <div class="db-kpi g"><span class="l">Average order</span><span class="v dash-skeleton" data-draw="kv" data-source="kpi" data-field="aov" data-row="0" data-fmt="inr2">—</span><span class="s">Median <b data-draw="kv" data-source="kpi" data-field="median_value" data-row="0" data-fmt="inr2">—</b></span></div>
+  <div class="db-kpi t"><span class="l">Average delivery</span><span class="v dash-skeleton"><span data-draw="kv" data-source="kpi" data-field="avg_dtime" data-row="0" data-fmt="raw">—</span> min</span><span class="s"><b data-draw="kv" data-source="kpi" data-field="ontime_pct" data-row="0" data-fmt="pct">—</b> within 45 min</span></div>
+  <div class="db-kpi o"><span class="l">Average rating</span><span class="v dash-skeleton" data-draw="kv" data-source="kpi" data-field="avg_rating" data-row="0" data-fmt="dec2">—</span><span class="s">Out of 5</span></div>
+  <div class="db-kpi t"><span class="l">Cancelled</span><span class="v dash-skeleton" data-draw="kv" data-source="kpi" data-field="cancel_pct" data-row="0" data-fmt="pct">—</span><span class="s">Returned <b data-draw="kv" data-source="kpi" data-field="return_pct" data-row="0" data-fmt="pct">—</b></span></div>
+  <div class="db-kpi"><span class="l">Repeat customers</span><span class="v dash-skeleton" data-draw="kv" data-source="kpi" data-field="repeat_pct" data-row="0" data-fmt="pct">—</span><span class="s">Ordered more than once</span></div>
+</div>
+
+<section class="db-sec" id="s1">
+  <div class="db-sec-h"><span class="db-num">1</span><h2>Overall order and customer patterns</h2></div>
+  <p class="db-q">Objective: <i>spending, popular food and restaurants, busiest cities, ratings, payments and order status.</i></p>
+  <div class="pp-grid pp-two">
+    <div class="db-card"><h3>How much customers spend</h3><p class="db-sub">Orders by value, in bins of ₹100. Most orders sit between ₹400 and ₹770 (middle half).</p><div class="pp-chart" data-draw="ch_value_hist"></div></div>
+    <div class="db-card"><h3>Most popular food categories</h3><p class="db-sub">Orders and share.</p><div class="pp-chart short" data-draw="ch_cat"></div></div>
+    <div class="db-card"><h3>Top 10 restaurants by orders</h3><p class="db-sub">Every restaurant serves one category and operates in all ten cities.</p><div class="pp-chart short" data-draw="ch_rest"></div></div>
+    <div class="db-card"><h3>Orders by city</h3><p class="db-sub">Orders and share.</p><div class="pp-chart short" data-draw="ch_city_orders"></div></div>
+    <div class="db-card"><h3>Customer ratings</h3><p class="db-sub">Ratings of 3.5 or below in orange.</p><div class="pp-chart" data-draw="ch_rating_hist"></div></div>
+    <div><div class="db-card"><h3>Payment preferences</h3><div class="pp-chart short" style="min-height:120px" data-draw="ch_pay"></div></div>
+      <div class="db-card" style="margin-top:18px"><h3>Order status</h3><div class="pp-chart short" style="min-height:80px" data-draw="ch_status"></div></div></div>
+  </div>
+  <div class="db-insight"><p>A typical order is about <b data-draw="kv" data-source="kpi" data-field="median_value" data-row="0" data-fmt="inr">—</b> (median). North Indian and Biryani lead the menu and UPI is the preferred way to pay. Orders are spread almost evenly across the ten cities, with Hyderabad slightly ahead. Most customers rate 3.7 to 4.3, and about 94% of orders are delivered.</p></div>
+</section>
+
+<section class="db-sec" id="s2">
+  <div class="db-sec-h"><span class="db-num">2</span><h2>Orders and delivery performance</h2></div>
+  <p class="db-q">Objective: <i>how order value, delivery time, ratings, cities and food choices relate.</i></p>
+  <div class="pp-grid pp-two">
+    <div class="db-card"><h3>Do bigger orders take longer?</h3><p class="db-sub">Average delivery time across ten equal groups of order value. A flat line means no.</p><div class="pp-chart" data-draw="ch_value_dt"></div></div>
+    <div class="db-card"><h3>What does drive delivery time: distance</h3><p class="db-sub">Average delivery time by distance from the restaurant.</p><div class="pp-chart" data-draw="ch_km_dt"></div></div>
+    <div class="db-card"><h3>Delivery time and customer satisfaction</h3><p class="db-sub">Share of ratings at 3.5 or below, and the average rating, by delivery time.</p><div class="pp-chart" data-draw="ch_dband_rating"></div></div>
+    <div class="db-card"><h3>Average order value by city</h3><p class="db-sub">95% confidence intervals. Dashed line = overall average. Overlapping lines mean no real difference.</p><div class="pp-chart" data-draw="ch_city_value"></div></div>
+    <div class="db-card"><h3>Average rating by food category</h3><p class="db-sub">95% confidence intervals around each average.</p><div class="pp-chart" data-draw="ch_cat_rating"></div></div>
+    <div class="db-card"><h3>Statistical evidence</h3><p class="db-sub">All 15,000 orders.</p>
+      <div class="db-tests">
+        <div class="db-test"><span class="h">Each extra km</span><span class="v">+<span data-draw="kv" data-source="stats" data-field="value" data-where="statistic=Minutes per extra km" data-fmt="dec2">—</span> min</span><span class="r">Regression with city and hour; distance explains most of delivery time (R² <b data-draw="kv" data-source="stats" data-field="value" data-where="statistic=R squared&amp;group=Delivery time model (OLS with city and hour)" data-fmt="dec2">—</b>)</span></div>
+        <div class="db-test"><span class="h">Each extra ₹100 of order</span><span class="v">+<span data-draw="kv" data-source="stats" data-field="value" data-where="statistic=Minutes per 100 rupees of order value" data-fmt="dec2">—</span> min</span><span class="r">p = <b data-draw="kv" data-source="stats" data-field="p_value" data-where="statistic=Minutes per 100 rupees of order value" data-fmt="pval">—</b>: no effect</span></div>
+        <div class="db-test"><span class="h">Each extra 10 minutes</span><span class="v"><span data-draw="kv" data-source="stats" data-field="value" data-where="statistic=Rating change per 10 extra minutes" data-fmt="dec2">—</span> stars</span><span class="r">After allowing for order value, distance, city and category</span></div>
+        <div class="db-test"><span class="h">Odds of a low rating per 10 min</span><span class="v">×<span data-draw="kv" data-source="stats" data-field="value" data-where="statistic=Odds of a rating of 3.5 or below, per 10 extra minutes" data-fmt="dec2">—</span></span><span class="r">Logistic regression, rating 3.5 or below</span></div>
+      </div></div>
+  </div>
+  <div class="db-insight"><p>Higher-value orders do not take longer to arrive; distance does, adding about four minutes per kilometre. Delivery time is clearly tied to satisfaction: orders that arrive within 30 minutes average about 4.2 stars, while those taking over an hour average about 3.65, and each extra 10 minutes raises the odds of a low rating by about half. Average order value and ratings barely differ between cities or food categories.</p>
+  <div class="db-ev"><span>Order value by city p = <b data-draw="kv" data-source="stats" data-field="p_value" data-where="group=Order value by city" data-fmt="pval">—</b></span><span>Rating by category p = <b data-draw="kv" data-source="stats" data-field="p_value" data-where="group=Rating by food category" data-fmt="pval">—</b></span><span>Delivery time vs rating rho = <b data-draw="kv" data-source="stats" data-field="value" data-where="group=Delivery time vs rating" data-fmt="dec3">—</b></span></div></div>
+</section>
+
+<section class="db-sec" id="s3">
+  <div class="db-sec-h"><span class="db-num">3</span><h2>City and category comparison</h2></div>
+  <p class="db-q">Objective: <i>order values by city and category, delivery delays, ratings and the best performers in each city.</i></p>
+  <div class="db-card"><h3>Average order value by city and food category</h3><p class="db-sub">₹ per order. Darker = higher. Follows the Days filter only.</p><div class="pp-chart tall" data-draw="ch_city_cat"></div></div>
+  <div class="pp-grid pp-two" style="margin-top:18px">
+    <div class="db-card"><h3>Average delivery time by city</h3><p class="db-sub">Longest first, with 95% confidence intervals.</p><div class="pp-chart" data-draw="ch_city_dt"></div></div>
+    <div class="db-card"><h3>Average rating by city</h3><p class="db-sub">95% confidence intervals.</p><div class="pp-chart" data-draw="ch_city_rating"></div></div>
+    <div class="db-card"><h3>On-time delivery by city</h3><p class="db-sub">Delivered orders arriving within 45 minutes, lowest first.</p>
+      <div class="pp-tw"><table aria-label="On-time delivery by city"><thead><tr><th>City</th><th class="n">Orders</th><th class="n">Avg delivery</th><th class="n">Avg distance</th><th class="n">On time</th></tr></thead><tbody data-draw="tb_ontime"></tbody></table></div></div>
+    <div class="db-card"><h3>Best-rated restaurant in each city</h3><p class="db-sub">Ranked on a shrunk rating that pulls small samples toward the overall average (30-order weight), so a few lucky reviews cannot top the list. Minimum 10 orders.</p>
+      <div class="pp-tw"><table aria-label="Best-rated restaurant in each city"><thead><tr><th>City</th><th>Restaurant</th><th>Category</th><th class="n">Orders</th><th class="n">Raw rating</th><th class="n">Score</th></tr></thead><tbody data-draw="tb_best"></tbody></table></div></div>
+  </div>
+  <div class="db-insight"><p>No city stands out: average delivery time, rating and order value all sit within a narrow band, and none of the differences is statistically real. The city-by-category grid shows only small pockets of higher spend. Lucknow and Chennai have the slowest average deliveries, but by under a minute. The restaurant leaders differ by city, which makes them good partners for city-level promotions, but their lead is small.</p>
+  <div class="db-ev"><span>Delivery time by city p = <b data-draw="kv" data-source="stats" data-field="p_value" data-where="group=Delivery time by city" data-fmt="pval">—</b></span><span>Rating by city p = <b data-draw="kv" data-source="stats" data-field="p_value" data-where="group=Rating by city" data-fmt="pval">—</b></span><span>Cancellation by city p = <b data-draw="kv" data-source="stats" data-field="p_value" data-where="group=Cancellation by city" data-fmt="pval">—</b></span></div></div>
+</section>
+
+<section class="db-sec" id="s4">
+  <div class="db-sec-h"><span class="db-num">4</span><h2>Ordering trends and recommendations</h2></div>
+  <p class="db-q">Objective: <i>busiest days and hours, food by time of day, and how to improve.</i></p>
+  <div class="pp-grid pp-two">
+    <div class="db-card"><h3>Orders by day of the week</h3><p class="db-sub">Busiest day in orange.</p><div class="pp-chart" data-draw="ch_day"></div></div>
+    <div class="db-card"><h3>Orders by hour of the day</h3><p class="db-sub">Dinner hours (6 pm to 9:59 pm) in orange. Peak hour: <b data-draw="kv" data-source="peak" data-field="hour" data-row="0">—</b>.</p><div class="pp-chart" data-draw="ch_hour"></div></div>
+    <div class="db-card"><h3>Food category share at each time of day</h3><p class="db-sub">Each column adds to 100%.</p><div class="pp-chart tall" data-draw="ch_cat_slot"></div></div>
+    <div class="db-card"><h3>Orders by month, 2025</h3><p class="db-sub">Monthly order count.</p><div class="pp-chart" data-draw="ch_month"></div></div>
+  </div>
+  <div class="db-insight"><p>Dinner is the busiest stretch: <b data-draw="kv" data-source="peak" data-field="dinner_pct" data-row="0" data-fmt="pct">—</b> of orders arrive between 6 pm and 10 pm, peaking at 8 pm. Orders are spread almost evenly across the week, so weekends need no special treatment. Each category keeps about the same share at every time of day: what people order does not change with the hour, only how many.</p>
+  <div class="db-ev"><span>Orders by day p = <b data-draw="kv" data-source="stats" data-field="p_value" data-where="group=Orders by day of week" data-fmt="pval">—</b> (even)</span><span>Category mix by time slot p = <b data-draw="kv" data-source="stats" data-field="p_value" data-where="group=Category mix vs time slot" data-fmt="pval">—</b> (same)</span></div></div>
+  <h3 style="margin:22px 0 10px">Recommendations</h3>
+  <ol class="rec">
+    <li><b>Promise and protect a 45-minute delivery.</b> Speed is the one factor tied to ratings. Show realistic ETAs by distance and alert support when an order passes 45 minutes.</li>
+    <li><b>Tighten long-distance delivery.</b> Each kilometre adds about four minutes. Price or cap orders beyond 8 km, or route them to the nearest branch of the same restaurant, which exists in every city.</li>
+    <li><b>Staff riders for the 6 pm to 10 pm window.</b> That is when most orders arrive, so rider supply and restaurant prep should be scheduled around it rather than spread evenly through the day.</li>
+    <li><b>Grow basket size safely.</b> Bigger orders do not slow delivery, so combos and add-ons raise order value without hurting delivery time or ratings.</li>
+    <li><b>Build repeat ordering.</b> Only about one customer in seven has ordered more than once. A loyalty offer after a fast first delivery is the cheapest growth lever.</li>
+    <li><b>Reduce cancellations.</b> About 1 in 20 orders is cancelled, at the same rate in every city. Check the cancellation reasons (not in this data) to find the fix.</li>
+  </ol>
+</section>
+
+<section class="db-sec" id="notes">
+  <details><summary>Methods and data notes</summary>
+    <ul class="pp-list">
+      <li><b>Data.</b> 15,000 orders from 1 January to 31 December 2025, 12,981 customers, 40 restaurants, 10 cities, no missing values.</li>
+      <li><b>Quirks.</b> Delivery time stops at 90 minutes (159 orders at exactly 90), so the longest delays are capped. Cancelled and returned orders still carry a delivery time and a rating; they are kept in all averages. One order has a discount larger than its value.</li>
+      <li><b>Derived columns.</b> Hour, day, weekday or weekend, time slot (lunch 10 to 14, afternoon 15 to 17, dinner 18 to 21, late night 22 to 23), distance and delivery bands, on time (45 minutes or less), low rating (3.5 or less).</li>
+      <li><b>Tests</b> (significance level 0.05): Spearman correlation; least-squares regression of delivery time on distance, order value, city and hour; regression of rating on delivery time with controls; logistic regression for low ratings; Kruskal-Wallis for differences between cities and categories; chi-square tests for day, hour and category mix; 95% confidence intervals as mean ± 1.96 × SD / √n; Wilson intervals for shares.</li>
+      <li><b>Restaurant score</b> = (sum of ratings + 30 × overall average) ÷ (orders + 30), a simple empirical Bayes shrinkage.</li>
+    </ul>
+    <div class="pp-tw"><table aria-label="All statistics"><thead><tr><th>Area</th><th>Statistic</th><th class="n">Value</th><th class="n">p</th><th>Reading</th></tr></thead><tbody data-draw="tb_tests"></tbody></table></div>
+  </details>
+</section>
+<div class="pp-foot"><span>Data: Swiggy food delivery practice dataset (15,000 orders, 2025), supplied with the Sapphire IQ brief. Statistics computed by analysis/stats.py.</span><span>Prepared by Abdulazeem Shaikh</span></div>
+</div></div>
+</div>
+<script src="sw-core.js"></script>
+<script src="sw-draw.js"></script>
+</body>
+</html>
