@@ -1,8 +1,11 @@
 # Swiggy Food Delivery Data Analysis
 
-An interactive EDA dashboard for the Sapphire IQ Swiggy Food Delivery project (15,000 orders, 10 cities, 2025). It covers the four objectives in the brief: order and customer patterns, how orders relate to delivery performance, city and category comparisons, and ordering trends with recommendations. Every finding is backed by a statistical test computed in Python (pandas, NumPy, SciPy, statsmodels).
+> Part of the portfolio of **Abdulazeem Shaikh** · [Portfolio & CV](https://lscmdigital.org/about/) · [LSCM Digital](https://lscmdigital.org) · [All projects](https://github.com/Fishcake-ui)
 
-**Prepared by Abdulazeem Shaikh**, BBA Logistics and Supply Chain Management, Symbiosis Skills and Professional University, Pune.
+**Stack:** HTML, CSS, JavaScript, D3 v7 · Python (pandas, NumPy, SciPy, statsmodels)  
+**Methods:** multiple regression, logistic modelling of low ratings, Kruskal-Wallis, chi-square · last-mile delivery performance
+
+An interactive EDA dashboard for the Sapphire IQ Swiggy Food Delivery project (15,000 orders, 10 cities, 2025). It covers the four objectives in the brief: order and customer patterns, how orders relate to delivery performance, city and category comparisons, and ordering trends with recommendations. Every finding is backed by a statistical test computed in Python (pandas, NumPy, SciPy, statsmodels).
 
 ## Key findings
 
@@ -58,3 +61,13 @@ pip install pandas numpy scipy statsmodels
 python analysis/stats.py data/Swiggy_Food_Delivery_Data_Analysis.csv outputs
 mv outputs/swiggy_clean.csv data/
 ```
+
+## About the author
+
+**Abdulazeem Shaikh**, Logistics Systems Developer and Student Researcher. BBA Logistics and Supply Chain Management, Symbiosis Skills and Professional University, Pune (2025 to 2028). Founder of [LSCM Digital](https://lscmdigital.org). Lean Six Sigma Master Black Belt.
+
+- Portfolio and CV: [lscmdigital.org/about](https://lscmdigital.org/about/)
+- LinkedIn: [abdulazeem-shaikh](https://www.linkedin.com/in/abdulazeem-shaikh)
+- Email: abdulazeem.shaikh@lscmdigital.org
+
+Built in December 2026 for a Sapphire IQ Business Analytics internship project brief.
